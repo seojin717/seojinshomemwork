@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head></head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>❤︎ 그대만을 위한 알람 ❤︎ </title>
+  <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Gowun+Batang:wght@700&family=Jua&family=Noto+Sans+KR:wght@700;900&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/ml5@0.12.2/dist/ml5.min.js"></script>
+  <script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Noto Sans KR', sans-serif;
+      font-weight: 900;
+      background-color: #ff66c4;
+      background-image: url('./rose.png');
+      background-repeat: no-repeat;
+      background-position: center center;
+      background-size: cover;
+      color: #111111;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+      padding: 18px 12px 45px;
+    }
+
+    .meme-container {
+      width: 100%;
+      max-width: 460px;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(10px);
+      border-radius: 24px;
+      border: 5px solid #111111;
+      box-shadow: 8px 8px 0px #111111;
+      padding: 15px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .top-meme-banner {
+      background: linear-gradient(90deg, #ff0066, #ff9900, #ffee00, #00e640, #0066ff);
+      border-radius: 18px;
+      border: 3.5px solid #111111;
+      padding: 12px 10px;
+      text-align: center;
+      margin-bottom: 10px;
+    }
+    .meme-sub-tag {
+      font-family: 'Black Han Sans', sans-serif;
+      font-size: 1.05rem;
+      color: #fff200;
+      text-shadow: 2px 2px 0px #111111, -1.5px -1.5px 0px #111111, 1.5px -1.5px 0px #111111, -1.5px 1.5px 0px #111111;
+      margin-bottom: 3px;
+    }
+    .meme-main-title {
+      font-family: 'Black Han Sans', sans-serif;
+      font-size: 1.7rem;
+      color: #ffffff;
+      text-shadow: 3px 3px 0px #111111, -1.5px -1.5px 0px #111111, 1.5px -1.5px 0px #111111, -1.5px 1.5px 0px #111111;
+    }
+
+    /* 친구 방 코드 연결 박스 */
+    .room-connect-box {
+      background: linear-gradient(120deg, #a8ff78 0%, #78ffd6 100%);
+      border: 3px solid #111111;
+      border-radius: 16px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .room-row {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+    .room-input {
+      flex: 1;
+      min-width: 0;
+      padding: 6px 8px;
+      border: 2.5px solid #111111;
+      border-radius: 10px;
+      font-family: 'Black Han Sans', sans-serif;
+      font-size: 1rem;
+      text-align: center;
+      text-transform: uppercase;
+      background: #ffffff;
+    }
+    .room-btn {
+      padding: 7px 10px;
+      border: 2.5px solid #111111;
+      border-radius: 10px;
+      font-family: 'Black Han Sans', sans-serif;
+      font-size: 0.85rem;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .btn-create-room { background: #111111; color: #fff200; }
+    .btn-join-room { background: #ff0066; color: #ffffff; }
+    .room-status-text {
+      font-size: 0.78rem;
+      font-weight: 900;
+      background: rgba(255, 255, 255, 0.88);
+      padding: 4px 8px;
+      border-radius: 8px;
+      text-align: center;
+      color: #111111;
+    }
+
+    /* 알람 시각 & 제한시간 설정 박스 */
+    .alarm-time-box {
+      background: linear-gradient(90deg, #ffde59, #ff914d);
+      border: 3px solid #111111;
+      border-radius: 16px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .time-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 5px;
+    }
+    input[type="time"], select.limit-select {
+      padding: 6px 6px;
+      border: 2.5px solid #111111;
+      border-radius: 10px;
+      font-family: 'Black Han Sans', sans-serif;
+      font-size: 0.95rem;
+      background: #ffffff;
+      color: #111111;
+      cursor: pointer;
+    }
+    .btn-set-time {
+      padding: 7px 10px;
+      border: 2.5px solid #111111;
+      border-radius: 10px;
+      background: #111111;
+      color: #fff200;
+      font-family: 'Black Han Sans', sans-serif;
+      font-size: 0.88rem;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .clock-status {
+      font-size: 0.78rem;
+      font-weight: 900;
+      color: #111111;
+      background: rgba(255, 255, 255, 0.85);
+      padding: 4px 8px;
+      border-radius: 8px;
+      text-align: center;
+    }
+
+    .status-row {
+      display: flex;
+      gap: 6px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .chip {
+      background: #fff200;
+      border: 2.5px solid #111111;
+      border-radius: 20px;
+      padding: 4px 10px;
+      font-size: 0.76rem;
+      font-weight: 900;
+      color: #111111;
+    }
+    .chip.active { background: #00ff66; }
+    .chip.alarming {
+      background: #ff0033;
+      color: #fff200;
+      animation: shake 0.25s infinite;
+    }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-4px); }
+      75% { transform: translateX(4px); }
+    }
+
+    .camera-box {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      border-radius: 20px;
+      overflow: hidden;
+      border: 4px solid #111111;
+      background: #111111;
+      margin-bottom: 10px;
+    }
+    video#video, canvas#canvas {
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      object-fit: cover;
+      transform: scaleX(-1);
+    }
+
+    /* 친구 실시간 카메라 PIP(작은 화면) 창 */
+    #friendVideo {
+      position: absolute;
+      top: 38px;
+      right: 8px;
+      width: 105px;
+      height: 140px;
+      border-radius: 14px;
+      border: 3px solid #fff200;
+      box-shadow: 3px 3px 0px #111111;
+      object-fit: cover;
+      transform: scaleX(-1);
+      z-index: 15;
+      display: none;
+      background: #111111;
+    }
+
+    .location-badge {
+      position: absolute;
+      top: 8px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #fff200;
+      border: 2.5px solid #111111;
+      border-radius: 16px;
+      padding: 4px 12px;
+      font-size: 0.75rem;
+      font-weight: 900;
+      color: #ff0033;
+      z-index: 10;
+      white-space: nowrap;
+    }
+    .location-badge.verified { background: #00ff66; color: #111111; }
+    .overlay-guide {
+      position: absolute;
+      bottom: 8px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #111111;
+      border: 2.5px solid #fff200;
+      border-radius: 14px;
+      padding: 7px 12px;
+      font-size: 0.8rem;
+      font-weight: 900;
+      color: #ffffff;
+      text-align: center;
+      width: 92%;
+      z-index: 10;
+    }
+
+    .card-box {
+      background: linear-gradient(120deg, #00f0ff 0%, #fff200 100%);
+      border-radius: 18px;
+      border: 3px solid #111111;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+    }
+    .card-title {
+      font-family: 'Black Han Sans', sans-serif;
+      font-size: 1rem;
+      color: #111111;
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .rec-btns {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 6px;
+    }
+    .mini-btn {
+      padding: 7px 4px;
+      border-radius: 10px;
+      border: 2.5px solid #111111;
+      background: #ffffff;
+      color: #111111;
+      font-family: 'Black Han Sans', sans-serif;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    .mini-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .mini-btn.recording {
+      background: #ff0033;
+      color: #fff200;
+      animation: shake 0.3s infinite;
+    }
+
+    .mission-board {
+      background: linear-gradient(135deg, #ff66c4 0%, #ffde59 50%, #38b6ff 100%);
+      border-radius: 18px;
+      border: 3.5px solid #111111;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+    }
+    .mission-header {
+      font-family: 'Black Han Sans', sans-serif;
+      font-size: 1.15rem;
+      text-align: center;
+      color: #ffffff;
+      text-shadow: 2px 2px 0px #111111, -1.5px -1.5px 0px #111111;
+      margin-bottom: 6px;
+    }
+    .mission-step {
+      background: #ffffff;
+      border: 2.5px solid #111111;
+      border-radius: 12px;
+      padding: 8px 10px;
+      margin-bottom: 5px;
+      font-size: 0.83rem;
+      font-weight: 900;
+      color: #111111;
+      line-height: 1.35;
+    }
+    .mission-step.highlight-random {
+      background: #fff200;
+      border: 3px dashed #ff0033;
+      color: #d90026;
+    }
+    .mission-step.done {
+      background: #00ff66;
+      color: #111111;
+      text-decoration: line-through;
+    }
+
+    /* 랜덤 고함 멘트 제시어 박스 */
+    .shout-prompt-box {
+      background: #111111;
+      color: #fff200;
+      border: 3px dashed #ff0066;
+      border-radius: 12px;
+      padding: 8px 10px;
+      margin-bottom: 8px;
+      text-align: center;
+      font-size: 0.85rem;
+      display: none;
+    }
+    .shout-prompt-quote {
+      font-family: 'Black Han Sans', sans-serif;
+      font-size: 1.05rem;
+      color: #00ff66;
+      margin-top: 3px;
+    }
+
+    .mic-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: #ffffff;
+      border: 3px solid #111111;
+      padding: 7px 10px;
+      border-radius: 14px;
+      margin-bottom: 10px;
+      font-size: 0.8rem;
+      font-weight: 900;
+    }
+    .meter-bg {
+      flex: 1;
+      height: 14px;
+      background: #e0e0e0;
+      border: 2px solid #111111;
+      border-radius: 10px;
+      overflow: hidden;
+      position: relative;
+    }
+    .meter-threshold-line {
+      position: absolute;
+      left: 75%;
+      top: 0;
+      width: 3px;
+      height: 100%;
+      background: #111111;
+      z-index: 5;
+    }
+    .meter-fill {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, #00ff66, #fff200, #ff0033);
+      transition: width 0.05s;
+    }
+
+    .controls {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    button.main-btn {
+      padding: 13px 8px;
+      border: 3px solid #111111;
+      border-radius: 16px;
+      font-family: 'Black Han Sans', sans-serif;
+      font-size: 1.02rem;
+      cursor: pointer;
+      box-shadow: 3px 3px 0px #111111;
+    }
+    button.main-btn:active {
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0px #111111;
+    }
+    .btn-sleep {
+      background: linear-gradient(135deg, #00c3ff 0%, #0055ff 100%);
+      color: #ffffff;
+      text-shadow: 1.5px 1.5px 0px #111111;
+    }
+    .btn-alarm {
+      background: linear-gradient(135deg, #ff0055 0%, #ff5500 100%);
+      color: #fff200;
+      text-shadow: 1.5px 1.5px 0px #111111;
+    }
+    .btn-sim {
+      grid-column: span 2;
+      background: linear-gradient(90deg, #fff200 0%, #00ff66 100%);
+      color: #111111;
+      font-size: 0.95rem;
+    }
+
+    /* 정중앙 결과/패널티 모달 팝업 */
+    .modal-backdrop {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100vw;
+      height: 100vh;
+      background: rgba(0, 0, 0, 0.72);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 9999;
+    }
+    .penalty-modal {
+      width: 100%;
+      max-width: 390px;
+      background: linear-gradient(135deg, #ff0033 0%, #ff9900 50%, #9900ff 100%);
+      border: 5px solid #111111;
+      outline: 4px dashed #fff200;
+      border-radius: 26px;
+      box-shadow: 10px 10px 0px #111111;
+      padding: 24px 18px;
+      text-align: center;
+      color: #ffffff;
+      animation: popIn 0.35s cubic-bezier(0.18, 0.89, 0.32, 1.28);
+    }
+    @keyframes popIn {
+      0% { transform: scale(0.4) rotate(-8deg); opacity: 0; }
+      100% { transform: scale(1) rotate(0deg); opacity: 1; }
+    }
+    .modal-badge {
+      display: inline-block;
+      background: #fff200;
+      color: #111111;
+      border: 3px solid #111111;
+      border-radius: 20px;
+      padding: 4px 14px;
+      font-family: 'Black Han Sans', sans-serif;
+      font-size: 0.95rem;
+      margin-bottom: 10px;
+      transform: rotate(-3deg);
+    }
+    .modal-title {
+      font-family: 'Black Han Sans', sans-serif;
+      font-size: 1.9rem;
+      color: #fff200;
+      text-shadow: 3px 3px 0px #111111, -1.5px -1.5px 0px #111111;
+      margin-bottom: 12px;
+      line-height: 1.2;
+    }
+    .modal-body {
+      background: #ffffff;
+      color: #111111;
+      border: 3.5px solid #111111;
+      border-radius: 16px;
+      padding: 14px 12px;
+      font-size: 0.98rem;
+      font-weight: 900;
+      line-height: 1.5;
+      margin-bottom: 16px;
+    }
+    .modal-highlight {
+      display: inline-block;
+      background: #fff200;
+      color: #ff0033;
+      padding: 2px 6px;
+      border-radius: 6px;
+      border: 2px solid #111111;
+      margin-top: 4px;
+    }
+    .btn-close-modal {
+      width: 100%;
+      padding: 13px;
+      border: 3.5px solid #111111;
+      border-radius: 16px;
+      background: #00ff66;
+      color: #111111;
+      font-family: 'Black Han Sans', sans-serif;
+      font-size: 1.2rem;
+      cursor: pointer;
+      box-shadow: 4px 4px 0px #111111;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="meme-container">
+    <div class="top-meme-banner">
+      <div class="meme-sub-tag">★ 일어나아침이야 ★</div>
+      <div class="meme-main-title">공주님 일어날 시간ᙚᵐⁱᒻᵉ¨̮♡</div>
+    </div>
+
+    <!-- 1. 친구 연결 방 코드 시스템 -->
+    <div class="room-connect-box">
+      <div class="room-row">
+        <span style="font-family:'Black Han Sans',sans-serif; font-size:0.9rem;">🔗 친구 방:</span>
+        <input type="text" id="roomCodeInput" class="room-input" maxlength="6" placeholder="코드입력" />
+        <button id="btnCreateRoom" class="room-btn btn-create-room">방 만들기</button>
+        <button id="btnJoinRoom" class="room-btn btn-join-room">입장</button>
+      </div>
+      <div id="roomStatusText" class="room-status-text">솔로 모드 ([1. 수면 대기 모드] 후 방 코드 연결 시 서로 카메라 보임!)</div>
+    </div>
+
+    <!-- 2. 기상 시각 & 커스텀 제한시간 설정 -->
+    <div class="alarm-time-box">
+      <div class="time-row">
+        <input type="time" id="alarmTimeInput" value="08:00" />
+        <select id="timeLimitSelect" class="limit-select" title="미션 제한시간">
+          <option value="30">제한 30초</option>
+          <option value="60" selected>제한 1분</option>
+          <option value="120">제한 2분</option>
+          <option value="300">제한 5분</option>
+          <option value="600">제한 10분</option>
+        </select>
+        <button id="btnSetAlarm" class="btn-set-time">알람 예약</button>
+      </div>
+      <div id="clockDisplay" class="clock-status">현재 시각: --:--:-- | 예약된 알람 없음</div>
+    </div>
+
+    <div class="status-row">
+      <span id="wakeLockStatus" class="chip">수면모드 OFF</span>
+      <span id="aiStatus" class="chip">사물·포즈 AI 대기</span>
+      <span id="timerStatus" class="chip">제한시간 60초</span>
+    </div>
+
+    <div class="camera-box">
+      <div id="locationBadge" class="location-badge">장소 판별: 카메라 대기 중</div>
+      <video id="video" autoplay playsinline muted></video>
+      <canvas id="canvas"></canvas>
+      <!-- 친구 실시간 카메라 화면 -->
+      <video id="friendVideo" autoplay playsinline></video>
+      <div id="guideText" class="overlay-guide">
+        1. 먼저 [1. 수면 대기 모드]를 눌러 카메라·AI를 켜주세요!
+      </div>
+    </div>
+
+    <div class="card-box">
+      <div class="card-title">
+        <span>🎙️ 오늘의 맞춤형 잔소리 알람 녹음</span>
+        <span id="recordStatus" style="font-family:'Noto Sans KR',sans-serif; font-size:0.75rem; color:#111;">기본 경고음 대기</span>
+      </div>
+      <div class="rec-btns">
+        <button id="btnRecStart" class="mini-btn">● 녹음 시작</button>
+        <button id="btnRecStop" class="mini-btn" disabled>■ 녹음 완료</button>
+        <button id="btnRecPlay" class="mini-btn" disabled>▶ 미리듣기</button>
+      </div>
+      <audio id="recordedAudio" loop></audio>
+    </div>
+
+    <div class="mission-board">
+      <div class="mission-header">ੈ♡˳ 오늘의 사랑의 미션 ੈ♡˳</div>
+      <div id="step0" class="mission-step">1. 장소 인증: [알람이 울리면 지정 장소 사물이 공개됩니다]</div>
+      <div id="step1" class="mission-step highlight-random">2. 모션 미션: [장소 인증 후 동작 미션이 시작됩니다]</div>
+      <div id="step2" class="mission-step">3. 친구 깨우기: 제시어 멘트를 75dB 이상 크게 외치기!</div>
+      <div id="step3" class="mission-step">4. 연대책임 인증: 둘 다 기상 미션 완료해야 알람 해제!</div>
+    </div>
+
+    <!-- 랜덤 친구 깨우기 제시어 배너 -->
+    <div id="shoutPromptBox" class="shout-prompt-box">
+      <div>📢 아래 멘트를 목청껏 외쳐서 75dB(검은선)을 넘기세요!</div>
+      <div id="shoutPromptQuote" class="shout-prompt-quote">"야!! 1교시 출석 부른다 당장 일어나!!"</div>
+    </div>
+
+    <div class="mic-row">
+      <span>고함(목표75)</span>
+      <div class="meter-bg">
+        <div class="meter-threshold-line"></div>
+        <div id="micFill" class="meter-fill"></div>
+      </div>
+      <span id="dbValue" style="color:#ff0033; min-width:26px; text-align:right;">0</span>
+    </div>
+
+    <div class="controls">
+      <button id="btnSleep" class="main-btn btn-sleep">1. 수면 대기 모드</button>
+      <button id="btnAlarm" class="main-btn btn-alarm">2. (시연용) 즉시 알람</button>
+      <button id="btnSim" class="main-btn btn-sim">(시연용) 다음 단계 즉시 인증 패스</button>
+    </div>
+  </div>
+
+  <!-- 정중앙 기상 결과/패널티 팝업 모달 -->
+  <div id="penaltyModalBackdrop" class="modal-backdrop">
+    <div class="penalty-modal">
+      <div class="modal-badge">🚨 우째.. 늦잠 확정 🚨</div>
+      <div class="modal-title">왕짜증!!<br>기상 실패 패널티 당첨!!</div>
+      <div class="modal-body">
+        제한시간 안에 일어나지 못했습니다;;<br>
+        오늘까지 친구에게<br>
+        <span class="modal-highlight">1500원 이하 기프티콘</span><br>
+        을 상납하십시오!!
+      </div>
+      <button id="btnClosePenalty" class="btn-close-modal">😭 눈물 머금고 닫기</button>
+    </div>
+  </div>
+
+  <script src="sketch.js"></script>
+</body>
+</html>
